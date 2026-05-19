@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "netwatch-scanner"
+version = "1.0.0"
+description = "Modern threaded TCP network scanner with optional banner grabbing"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "rich>=13.7.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "ruff>=0.8.0",
+]
+
+[project.scripts]
+netwatch-scanner = "network_scanner.cli:main"
+network-scanner = "network_scanner.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["network_scanner*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
