@@ -36,4 +36,4 @@ jobs:
         run: python -m unittest discover -v
 
       - name: Bytecode compile
-        run: python -m compileall network_scanner tests
+        run: python -m compileall src tests

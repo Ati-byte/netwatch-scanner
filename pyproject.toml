@@ -22,6 +22,7 @@ netwatch-scanner = "network_scanner.cli:main"
 network-scanner = "network_scanner.cli:main"
 
 [tool.setuptools.packages.find]
+where = ["src"]
 include = ["network_scanner*"]
 
 [tool.ruff]

@@ -4,25 +4,24 @@
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![CI](https://img.shields.io/badge/CI-GitHub%20Actions-black)
 
-Modern gorunumlu, multi-threaded TCP network scanner. IP/CIDR/aralik hedeflerini tarar, belirlenen port araligindaki acik portlari listeler ve istege bagli banner grabbing yapar.
+Modern, multi-threaded TCP network scanner with colorful terminal output, banner grabbing, and JSON/CSV export support.
 
-> Yalnizca sahip oldugunuz veya tarama izniniz olan aglarda kullanin.
+> Use only on systems and networks you own or have explicit permission to assess.
 
-## Ozellikler
+## Features
 
-- Tek IP, CIDR ve IP araligi destegi
-- Tek port, port listesi ve port araligi tarama
-- Multi-threading ile hizli TCP connect scan
-- Acik port, servis adi ve banner bilgisi listeleme
-- Renkli ve tablo tabanli terminal ciktisi
-- JSON ve CSV sonuc disari aktarma
-- Argparse tabanli CLI
-- Windows ve Linux uyumlu
-- Moduler, okunabilir Python kod yapisi
-- Hata yonetimi
-- GitHub Actions CI ve test kapsami
+- Scan single IPs, CIDR blocks, IP ranges, or comma-separated target lists
+- Scan single ports, port lists, and port ranges
+- Fast TCP connect scanning with configurable worker threads
+- Optional banner grabbing for open services
+- Rich, colorful table output in the terminal
+- JSON and CSV result export
+- Argparse-powered CLI with clear validation
+- Windows and Linux compatible
+- Modular `src/` package layout
+- Unit tests, Ruff linting, and GitHub Actions CI
 
-## Kurulum
+## Installation
 
 ```bash
 python -m venv .venv
@@ -30,11 +29,11 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-Paket olarak kurmak isterseniz:
+Install as a local package:
 
 ```bash
 pip install .
-network-scanner --version
+netwatch-scanner --version
 ```
 
 Windows PowerShell:
@@ -45,69 +44,88 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-## Kullanim
-
-```bash
-python -m network_scanner --targets 192.168.1.10 --ports 22,80,443
-```
-
-Paket kurulumundan sonra ayni komut su sekilde de calisir:
-
-```bash
-network-scanner --targets 192.168.1.10 --ports 22,80,443
-```
-
-Alternatif komut adi:
+## Usage
 
 ```bash
 netwatch-scanner --targets 192.168.1.10 --ports 22,80,443
 ```
 
-CIDR tarama:
+CIDR scan:
 
 ```bash
-python -m network_scanner -t 192.168.1.0/24 -p 1-1024 -w 200
+netwatch-scanner -t 192.168.1.0/24 -p 1-1024 -w 200
 ```
 
-IP araligi ve banner grabbing:
+IP range with banner grabbing:
 
 ```bash
-python -m network_scanner -t 10.0.0.1-10.0.0.50 -p 20-1000 --banner --timeout 0.7
+netwatch-scanner -t 10.0.0.1-10.0.0.50 -p 20-1000 --banner --timeout 0.7
 ```
 
-Birden fazla hedef ve port ifadesi:
+Multiple targets and port expressions:
 
 ```bash
-python -m network_scanner -t 192.168.1.5,192.168.1.10 -p 22,80,443,8000-8100
+netwatch-scanner -t 192.168.1.5,192.168.1.10 -p 22,80,443,8000-8100
 ```
 
-JSON veya CSV rapor almak:
+Export JSON or CSV reports:
 
 ```bash
-network-scanner -t 127.0.0.1 -p 22,80,443 --format json --output results.json
-network-scanner -t 127.0.0.1 -p 22,80,443 --format csv --output results.csv
+netwatch-scanner -t 127.0.0.1 -p 22,80,443 --format json --output results.json
+netwatch-scanner -t 127.0.0.1 -p 22,80,443 --format csv --output results.csv
 ```
 
-## CLI Parametreleri
+## Screenshots
 
-| Parametre | Aciklama |
+![NetWatch Scanner terminal output](screenshots/terminal-output.svg)
+
+## Technologies
+
+- Python 3.10+
+- Standard library networking: `socket`, `ssl`, `concurrent.futures`, `ipaddress`
+- Rich for terminal UI
+- Argparse for CLI parsing
+- Unittest for automated tests
+- Ruff for linting
+- GitHub Actions for CI
+
+## Example Output
+
+```text
++-------------------------------------------------+
+| NetWatch Scanner                                |
+| Targets: 1  Ports: 3  Threads: 100  Banner: on |
++-------------------------------------------------+
+
+             Open Ports (2) - 0.04s
++-----------------------------------------------+
+| Host      | Port | Service | Banner           |
+|-----------+------+---------+------------------|
+| 127.0.0.1 |   80 | http    | nginx/1.24.0     |
+| 127.0.0.1 |  443 | https   | HTTP/1.1 200 OK  |
++-----------------------------------------------+
+```
+
+## CLI Options
+
+| Option | Description |
 | --- | --- |
-| `-t`, `--targets` | Zorunlu. IP, CIDR, IP araligi veya virgulle ayrilmis hedefler |
-| `-p`, `--ports` | Port, port listesi veya port araligi. Varsayilan: `1-1024` |
-| `-w`, `--workers` | Thread sayisi. Varsayilan: `100` |
-| `--timeout` | Socket timeout suresi. Varsayilan: `1.0` saniye |
-| `-b`, `--banner` | Banner grabbing'i etkinlestirir |
-| `-f`, `--format` | Cikti formati: `table`, `json`, `csv`. Varsayilan: `table` |
-| `-o`, `--output` | JSON/CSV sonuc dosyasi |
-| `--no-color` | Renkli terminal ciktisini kapatir |
-| `--version` | Surum bilgisini gosterir |
+| `-t`, `--targets` | Required. IP, CIDR, IP range, or comma-separated targets |
+| `-p`, `--ports` | Port, port list, or port range. Default: `1-1024` |
+| `-w`, `--workers` | Worker thread count. Default: `100` |
+| `--timeout` | Socket timeout in seconds. Default: `1.0` |
+| `-b`, `--banner` | Enable banner grabbing |
+| `-f`, `--format` | Output format: `table`, `json`, `csv`. Default: `table` |
+| `-o`, `--output` | Write JSON/CSV results to a file |
+| `--no-color` | Disable colored terminal output |
+| `--version` | Show version information |
 
-## Linux Optimizasyon Notlari
+## Linux Notes
 
-- Buyuk aglarda `--timeout` degerini dusurmek taramayi hizlandirabilir.
-- Cok genis hedef/port kombinasyonlarinda `-w` degerini sistem kapasitesine gore artirin.
-- Bu arac TCP connect scan kullandigi icin root yetkisi gerektirmez.
-- Linux'ta cok yuksek eszamanli baglanti sayilari icin dosya tanitici limitini kontrol edebilirsiniz:
+- Lower `--timeout` can speed up scans on reliable local networks.
+- Increase `--workers` based on system capacity for larger scans.
+- TCP connect scanning does not require root privileges.
+- For very high concurrency, check the file descriptor limit:
 
 ```bash
 ulimit -n
@@ -121,28 +139,34 @@ Projede standart `unittest` testleri bulunur; ek test bagimliligi gerekmez.
 python -m pip install -e ".[dev]"
 python -m ruff check .
 python -m unittest discover -v
-python -m compileall network_scanner tests
+python -m compileall src tests
 ```
 
-## Proje Yapisi
+## Project Structure
 
 ```text
-network_scanner/
-  cli.py          # Argparse CLI
-  scanner.py      # Threaded TCP scan ve banner grabbing
-  targets.py      # IP/CIDR/aralik ayrisitirma
-  ports.py        # Port/list/aralik ayrisitirma
-  output.py       # Rich terminal ciktisi
-  exporters.py    # JSON/CSV sonuc disari aktarma
-  exceptions.py   # Ozel hata siniflari
+README.md
+requirements.txt
+screenshots/
+docs/
+src/
+  network_scanner/
+    cli.py
+    scanner.py
+    targets.py
+    ports.py
+    output.py
+    exporters.py
+    exceptions.py
+tests/
 ```
 
-## Yol Haritasi
+## Roadmap
 
-- Servis bazli daha derin protokol problari
-- Opsiyonel progress summary ve scan metrics
+- Deeper service-specific protocol probes
+- Optional progress summary and scan metrics
 - Docker image ve release workflow
 
-## Lisans
+## License
 
-MIT License. Detaylar icin [LICENSE](LICENSE) dosyasina bakin.
+MIT License. See [LICENSE](LICENSE).

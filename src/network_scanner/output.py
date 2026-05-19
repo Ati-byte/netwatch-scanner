@@ -26,7 +26,7 @@ def print_header(
     output_console.print(
         Panel.fit(
             (
-                f"[bold cyan]Network Scanner[/bold cyan]\n"
+                f"[bold cyan]NetWatch Scanner[/bold cyan]\n"
                 f"[white]Targets:[/white] {target_count}  "
                 f"[white]Ports:[/white] {port_count}  "
                 f"[white]Threads:[/white] {workers}  "
